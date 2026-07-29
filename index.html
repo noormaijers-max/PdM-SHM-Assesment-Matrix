@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bio-inspired &amp; Bio-based SHM — Assessment Matrix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#e9edf1;
+  --surface:#ffffff;
+  --surface-2:#f4f7f9;
+  --ink:#11202b;
+  --ink-2:#54677a;
+  --ink-3:#8496a6;
+  --rule:#c6d1da;
+  --rule-strong:#9fb0bd;
+
+  --high:#1f7a5c;
+  --high-bg:#e3f2ec;
+  --med:#a86e12;
+  --med-bg:#faeeda;
+  --low:#b0342b;
+  --low-bg:#fae4e2;
+  --unk:#5f51a0;
+  --unk-bg:#eae7f6;
+  --na:#a8b4bd;
+
+  --f-disp:"IBM Plex Sans Condensed",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--f-body);
+  font-size:15px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:var(--f-disp);margin:0;letter-spacing:.01em}
+button{font-family:inherit;font-size:inherit;color:inherit}
+a{color:var(--ink)}
+
+.wrap{max-width:1440px;margin:0 auto;padding:0 24px 96px}
+
+/* ---------- masthead ---------- */
+.masthead{
+  border-bottom:2px solid var(--ink);
+  padding:28px 0 18px;
+  margin-bottom:0;
+}
+.eyebrow{
+  font-family:var(--f-mono);
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--ink-2);
+  display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;
+}
+.eyebrow span:not(:last-child):after{content:"";}
+h1{
+  font-size:clamp(26px,3.4vw,40px);
+  font-weight:700;
+  line-height:1.06;
+  margin:10px 0 6px;
+  max-width:22ch;
+}
+.standfirst{color:var(--ink-2);max-width:62ch;font-size:14.5px}
+
+/* ---------- config strip ---------- */
+.config{
+  background:var(--ink);
+  color:#e7edf2;
+  margin:0 -24px;
+  padding:20px 24px;
+}
+.config-inner{max-width:1392px;margin:0 auto;display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.field{min-width:220px}
+.field-label{
+  font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:#8fa5b6;margin-bottom:8px;display:block;
+}
+.seg{display:flex;border:1px solid #3c5266;border-radius:2px;overflow:hidden;background:#1a2c39}
+.seg button{
+  background:transparent;border:0;padding:9px 16px;cursor:pointer;
+  font-family:var(--f-disp);font-weight:600;font-size:14px;color:#9fb4c4;
+  border-right:1px solid #3c5266;white-space:nowrap;transition:background .12s,color .12s;
+}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:#233a4a;color:#d5e2eb}
+.seg button[aria-pressed="true"]{background:#e9edf1;color:var(--ink)}
+.seg button:focus-visible{outline:2px solid #7fd3ff;outline-offset:-2px}
+.config-note{
+  font-size:12.5px;color:#8fa5b6;max-width:38ch;margin-left:auto;
+  border-left:1px solid #3c5266;padding-left:20px;
+}
+
+/* ---------- gate (signature) ---------- */
+.gate{
+  border:2px solid var(--ink);
+  background:var(--surface);
+  margin:28px 0;
+  transition:border-color .2s, background .2s;
+}
+.gate[data-state="fail"]{border-color:var(--low);background:var(--low-bg)}
+.gate[data-state="pass"]{border-color:var(--high)}
+.gate-head{
+  display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  padding:14px 20px;border-bottom:1px solid var(--rule);
+}
+.gate-head h2{font-size:16px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.gate-head p{margin:0;font-size:13px;color:var(--ink-2);max-width:70ch}
+.gate-verdict{
+  margin-left:auto;font-family:var(--f-mono);font-size:12px;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border:1px solid currentColor;
+}
+.gate[data-state="pending"] .gate-verdict{color:var(--ink-2)}
+.gate[data-state="pass"] .gate-verdict{color:var(--high)}
+.gate[data-state="fail"] .gate-verdict{color:var(--low);background:#fff}
+.gate-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.gate-cell{padding:16px 20px;border-right:1px solid var(--rule)}
+.gate-cell:last-child{border-right:0}
+.gate-cell h3{font-size:14.5px;font-weight:600;margin-bottom:4px;line-height:1.25}
+.gate-cell .src{font-family:var(--f-mono);font-size:10.5px;color:var(--ink-3);letter-spacing:.06em;margin-bottom:10px}
+.gate-msg{
+  padding:12px 20px;border-top:1px solid var(--low);font-size:13.5px;
+  background:#fff;color:var(--low);font-weight:500;
+}
+
+/* ---------- layout ---------- */
+.cols{display:grid;grid-template-columns:1fr 316px;gap:32px;align-items:start}
+@media (max-width:1080px){.cols{grid-template-columns:1fr}}
+
+/* ---------- category ---------- */
+.cat{border:1px solid var(--rule);background:var(--surface);margin-bottom:18px}
+.cat-head{
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:12px 16px;background:var(--surface-2);border:0;border-bottom:1px solid var(--rule);
+  cursor:pointer;text-align:left;
+}
+.cat-head:hover{background:#eaf0f4}
+.cat-head:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.cat-num{font-family:var(--f-mono);font-size:11px;color:var(--ink-3);letter-spacing:.08em}
+.cat-head h2{font-size:15.5px;font-weight:700;flex:1}
+.cat-count{font-family:var(--f-mono);font-size:11.5px;color:var(--ink-2)}
+.chev{width:9px;height:9px;border-right:1.5px solid var(--ink-2);border-bottom:1.5px solid var(--ink-2);transform:rotate(45deg);transition:transform .16s;margin-right:2px}
+.cat[data-open="false"] .chev{transform:rotate(-45deg)}
+.cat[data-open="false"] .cat-body{display:none}
+
+.req{border-bottom:1px solid var(--rule);padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:start}
+.req:last-child{border-bottom:0}
+.req[data-scored="true"]{background:linear-gradient(90deg,var(--tint,transparent) 0 3px,transparent 3px)}
+.req-main{min-width:0}
+.req-title{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:3px}
+.req-title h3{font-size:14.5px;font-weight:600;line-height:1.3}
+.tag{
+  font-family:var(--f-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  padding:2px 5px;border:1px solid var(--rule-strong);color:var(--ink-2);white-space:nowrap;
+}
+.tag.new{border-color:var(--unk);color:var(--unk);background:var(--unk-bg)}
+.tag.ko{border-color:var(--low);color:var(--low)}
+.req-def{font-size:13px;color:var(--ink-2);margin:0 0 5px;max-width:80ch}
+.req-src{font-family:var(--f-mono);font-size:10.5px;color:var(--ink-3);letter-spacing:.06em}
+
+.score{display:flex;gap:0;border:1px solid var(--rule-strong);border-radius:2px;overflow:hidden;flex-shrink:0}
+.score button{
+  background:var(--surface);border:0;border-right:1px solid var(--rule);
+  padding:7px 0;width:44px;cursor:pointer;
+  font-family:var(--f-mono);font-size:12px;font-weight:600;color:var(--ink-2);
+  transition:background .1s,color .1s;
+}
+.score button:last-child{border-right:0}
+.score button:hover{background:var(--surface-2)}
+.score button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;z-index:1;position:relative}
+.score button[aria-pressed="true"][data-v="H"]{background:var(--high);color:#fff}
+.score button[aria-pressed="true"][data-v="M"]{background:var(--med);color:#fff}
+.score button[aria-pressed="true"][data-v="L"]{background:var(--low);color:#fff}
+.score button[aria-pressed="true"][data-v="U"]{background:var(--unk);color:#fff}
+
+/* ---------- summary panel ---------- */
+.panel{position:sticky;top:16px}
+.card{border:1px solid var(--rule);background:var(--surface);margin-bottom:16px}
+.card-head{
+  padding:10px 14px;border-bottom:1px solid var(--rule);background:var(--surface-2);
+  font-family:var(--f-mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-2);
+}
+.card-body{padding:14px}
+.stat{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px;font-size:13px}
+.stat b{font-family:var(--f-mono);font-size:15px;font-weight:600}
+.meter{height:9px;display:flex;border:1px solid var(--rule);background:var(--surface-2);overflow:hidden}
+.meter i{display:block;height:100%}
+.meter i.h{background:var(--high)} .meter i.m{background:var(--med)}
+.meter i.l{background:var(--low)} .meter i.u{background:var(--unk)}
+.meter i.b{background:repeating-linear-gradient(45deg,#dbe3e9 0 3px,#eef2f5 3px 6px)}
+.profile{margin-bottom:12px}
+.profile-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;gap:8px}
+.profile-label span:last-child{font-family:var(--f-mono);font-size:11px;color:var(--ink-3);flex-shrink:0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--ink-2);margin-top:12px}
+.legend i{display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:-1px}
+
+.knowledge{border:1px solid var(--unk);background:var(--unk-bg);padding:12px 14px}
+.knowledge .big{font-family:var(--f-mono);font-size:26px;font-weight:600;color:var(--unk);line-height:1}
+.knowledge p{margin:6px 0 0;font-size:12px;color:#4a3f7e}
+
+.btn{
+  display:block;width:100%;padding:9px 12px;margin-bottom:8px;cursor:pointer;
+  background:var(--surface);border:1px solid var(--rule-strong);border-radius:2px;
+  font-family:var(--f-disp);font-weight:600;font-size:13.5px;text-align:left;
+}
+.btn:hover{background:var(--surface-2);border-color:var(--ink-2)}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.dark:hover{background:#1d3242}
+
+/* ---------- config additions panel ---------- */
+.addl{border:1px solid var(--rule);background:var(--surface);margin:0 0 18px}
+.addl-body{padding:14px 16px;border-top:1px solid var(--rule)}
+.addl[data-open="false"] .addl-body{display:none}
+.addl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px 20px}
+.chk{display:flex;gap:9px;align-items:flex-start;padding:6px 0;font-size:13px;cursor:pointer}
+.chk input{margin:3px 0 0;flex-shrink:0;accent-color:var(--unk)}
+.chk .c-src{font-family:var(--f-mono);font-size:10px;color:var(--ink-3);display:block;letter-spacing:.05em}
+.addl-actions{display:flex;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule)}
+.addl-actions button{padding:6px 12px;cursor:pointer;background:var(--surface-2);border:1px solid var(--rule-strong);border-radius:2px;font-size:13px}
+.addl-actions button:hover{background:#e6ecf0}
+
+.empty{padding:40px 20px;text-align:center;color:var(--ink-2);border:1px dashed var(--rule-strong);background:var(--surface)}
+
+.foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--ink-2);max-width:80ch}
+.foot code{font-family:var(--f-mono);font-size:12px;background:var(--surface);padding:1px 4px;border:1px solid var(--rule)}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (max-width:640px){
+  .wrap{padding:0 14px 60px}
+  .config{margin:0 -14px;padding:16px 14px}
+  .req{grid-template-columns:1fr}
+  .gate-cell{border-right:0;border-bottom:1px solid var(--rule)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{
+  .config,.panel,.addl,.btn{display:none!important}
+  body{background:#fff}
+  .cat[data-open="false"] .cat-body{display:block}
+  .cols{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="masthead">
+  <div class="eyebrow">
+    <span>Assessment Matrix</span><span>·</span>
+    <span>MSc Thesis — Complex Systems Engineering &amp; Management</span><span>·</span>
+    <span>Derived from 10 stakeholder interviews</span>
+  </div>
+  <h1>Bio-inspired and bio-based sensing &amp; communication systems</h1>
+  <p class="standfirst">Scores a candidate technology against stakeholder-derived requirements for integration into aircraft wings and fuselage. Select the technology type and function; only the requirements that apply are shown.</p>
+</header>
+
+<div class="config">
+  <div class="config-inner">
+    <div class="field">
+      <span class="field-label" id="lbl-type">Technology type</span>
+      <div class="seg" role="group" aria-labelledby="lbl-type">
+        <button type="button" data-type="bio-based" aria-pressed="false">Bio-based</button>
+        <button type="button" data-type="bio-inspired" aria-pressed="false">Bio-inspired</button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="field-label" id="lbl-fn">Function</span>
+      <div class="seg" role="group" aria-labelledby="lbl-fn">
+        <button type="button" data-fn="sensing" aria-pressed="false">Sensing</button>
+        <button type="button" data-fn="communication" aria-pressed="false">Communication / processing</button>
+      </div>
+    </div>
+    <div class="field" style="min-width:240px">
+      <label class="field-label" for="techname">Technology under assessment</label>
+      <input id="techname" type="text" placeholder="e.g. Mycelium network sensor"
+        style="width:100%;padding:9px 12px;background:#1a2c39;border:1px solid #3c5266;border-radius:2px;color:#e7edf2;font-family:var(--f-body);font-size:14px">
+    </div>
+    <p class="config-note">Bio-based uses biological or biogenic material. Bio-inspired mimics a biological principle using conventional materials. Select both functions if the technology does both.</p>
+  </div>
+</div>
+
+<section class="gate" id="gate" data-state="pending" aria-labelledby="gate-h">
+  <div class="gate-head">
+    <h2 id="gate-h">Gating requirements</h2>
+    <p>Assessed first. A Low on any of these disqualifies the technology outright — it cannot be offset by strong scores elsewhere.</p>
+    <span class="gate-verdict" id="gate-verdict">Not started</span>
+  </div>
+  <div class="gate-body" id="gate-body"></div>
+  <div class="gate-msg" id="gate-msg" hidden></div>
+</section>
+
+<section class="addl" id="addl" data-open="false">
+  <button class="cat-head" type="button" id="addl-toggle" aria-expanded="false" aria-controls="addl-body">
+    <span class="chev" aria-hidden="true"></span>
+    <span class="cat-num">CONFIG</span>
+    <h2>Proposed additional requirements</h2>
+    <span class="cat-count" id="addl-count"></span>
+  </button>
+  <div class="addl-body" id="addl-body">
+    <p style="margin:0 0 12px;font-size:13px;color:var(--ink-2);max-width:80ch">Nineteen requirements raised in the interviews that were not in the original matrix. Each is traceable to the participants listed. Untick any you decide not to adopt — they will be removed from the assessment and from all exports.</p>
+    <div class="addl-grid" id="addl-grid"></div>
+    <div class="addl-actions">
+      <button type="button" id="addl-all">Include all</button>
+      <button type="button" id="addl-none">Exclude all</button>
+    </div>
+  </div>
+</section>
+
+<div class="cols">
+  <main id="cats" aria-live="polite"></main>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="card-head">Progress</div>
+      <div class="card-body">
+        <div class="stat"><span>Requirements shown</span><b id="s-total">—</b></div>
+        <div class="stat"><span>Scored</span><b id="s-done">—</b></div>
+        <div class="meter" aria-hidden="true"><i class="h" id="m-h"></i><i class="m" id="m-m"></i><i class="l" id="m-l"></i><i class="u" id="m-u"></i><i class="b" id="m-b"></i></div>
+        <div class="legend">
+          <span><i style="background:var(--high)"></i>High</span>
+          <span><i style="background:var(--med)"></i>Medium</span>
+          <span><i style="background:var(--low)"></i>Low</span>
+          <span><i style="background:var(--unk)"></i>Unknown</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Knowledge maturity</div>
+      <div class="card-body">
+        <div class="knowledge">
+          <div class="big" id="k-pct">—</div>
+          <p id="k-note">Share of applicable requirements answered <em>Unknown</em>. A high figure is a research agenda, not a poor technology.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Category profile</div>
+      <div class="card-body" id="profiles"><p style="margin:0;font-size:13px;color:var(--ink-2)">Select a type and function to begin.</p></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Record</div>
+      <div class="card-body">
+        <button class="btn dark" type="button" id="ex-json">Download assessment (JSON)</button>
+        <button class="btn" type="button" id="ex-csv">Download assessment (CSV)</button>
+        <button class="btn" type="button" id="im-json">Load a saved assessment</button>
+        <button class="btn" type="button" id="pr">Print / save as PDF</button>
+        <button class="btn" type="button" id="rs">Clear all scores</button>
+        <input type="file" id="file" accept=".json" class="sr">
+      </div>
+    </div>
+  </aside>
+</div>
+
+<p class="foot">
+  No single aggregate score is produced. Safety-critical requirements are gating rather than weighted, so a technology cannot offset a failure on structural integrity against a strong environmental profile. Scores are held in the page only — use <code>Download assessment</code> to keep a record, and <code>Load a saved assessment</code> to resume.
+</p>
+
+</div>
+
+<script>
+/* ------------------------------------------------------------------
+   Requirement set.
+   t: applicable technology types   f: applicable functions
+   ko: gating requirement           add: proposed addition (toggleable)
+   src: interview codes traced to the transcripts
+------------------------------------------------------------------- */
+const BOTH_T = ["bio-based","bio-inspired"];
+const BOTH_F = ["sensing","communication"];
+
+const CATS = [
+  "Functional","Non-functional","Physical","Bio-specific",
+  "Technical","Operational","Business","Regulatory","Environmental"
+];
+
+const REQS = [
+/* ---------------- Functional ---------------- */
+{id:"F1",cat:"Functional",name:"Volumetric & Global Damage Detection",t:BOTH_T,f:["sensing"],src:"P1, M1, P2",
+ def:"Probes large areas to detect, locate and quantify damage rather than relying on discrete point sensors."},
+{id:"F2",cat:"Functional",name:"Event-Driven Data Reduction & Filtering",t:BOTH_T,f:BOTH_F,src:"P2, P3, RI1",
+ def:"Autonomously filters benign noise and transmits only relevant data, preventing data overload."},
+{id:"F3",cat:"Functional",name:"Equivalent Probability of Detection (90/95)",t:BOTH_T,f:["sensing"],ko:true,src:"P1, P2, M1, RB1",
+ def:"Demonstrates detection of relevant damage at 90% probability with 95% confidence, matching the accepted baseline for manual inspection."},
+{id:"F4",cat:"Functional",name:"Multi-modal Sensor Fusion",t:BOTH_T,f:BOTH_F,src:"P1, P3",
+ def:"Combines multiple sensing techniques into a single holistic diagnosis, since no one technique is sufficient alone."},
+{id:"F5",cat:"Functional",name:"Feature Sizing & Failure Mode Identification",t:BOTH_T,f:["sensing"],src:"M1, P2, RI1",
+ def:"Quantifies the physical dimensions of damage and classifies the failure mode, so intervention can be targeted rather than precautionary."},
+{id:"F6",cat:"Functional",name:"Incidental Discovery Compensation",t:BOTH_T,f:["sensing"],src:"P2, RB1, RI1",
+ def:"Covers the unanticipated findings currently produced by physical dismantling — dents, chafed wiring, displaced ducting — not only the damage mode it was designed for."},
+{id:"F7",cat:"Functional",name:"False Alarm Rate & Specificity",t:BOTH_T,f:BOTH_F,add:true,src:"O2, O3, RI1",
+ def:"Does not generate false positives that ground an aircraft unnecessarily. Benign effects such as fuselage thermal expansion or jet-bridge contact must not trigger alerts."},
+{id:"F8",cat:"Functional",name:"Prognostic Horizon & Advance Warning",t:BOTH_T,f:BOTH_F,add:true,src:"O2, O3, RI1, P4",
+ def:"Flags degradation far enough ahead that the work can be absorbed into planned maintenance, ideally as a countdown of remaining serviceable time."},
+{id:"F9",cat:"Functional",name:"Failure-Mode-Driven Parameter Selection",t:BOTH_T,f:["sensing"],add:true,src:"RI1, P2",
+ def:"Measures the parameters that predict the failure mode of interest, rather than the parameters that happen to be easy to collect."},
+{id:"F10",cat:"Functional",name:"Sensor Self-Diagnosis & Built-In Test",t:BOTH_T,f:BOTH_F,add:true,src:"M1, P3, O3",
+ def:"Reports its own health and declares when its output should not be trusted, without external interrogation."},
+{id:"F11",cat:"Functional",name:"Load vs Damage Monitoring Scope",t:BOTH_T,f:["sensing"],add:true,src:"P2, P4",
+ def:"States explicitly whether it performs load monitoring (flight-envelope exceedance) or damage monitoring (crack, corrosion, delamination). The two carry different evidentiary burdens."},
+
+/* ---------------- Non-functional ---------------- */
+{id:"N1",cat:"Non-functional",name:"Network Redundancy",t:BOTH_T,f:BOTH_F,ko:true,src:"M1, O1, A1, P3, RB1",
+ def:"Failure of individual nodes does not blind the system. Where the technology is unmaintainable once embedded, redundancy is the only available mitigation."},
+{id:"N2",cat:"Non-functional",name:"Computational Efficiency",t:BOTH_T,f:["communication"],src:"O1, M1",
+ def:"Delivers diagnostic results within minimal energy and memory budgets, without a high-specification processor on board."},
+{id:"N3",cat:"Non-functional",name:"Cybersecurity & Anti-Spoofing",t:BOTH_T,f:["communication"],src:"O2, O3, O1",
+ def:"Resists manipulation of structural health data that could force an unwarranted grounding or mask a genuine defect."},
+{id:"N4",cat:"Non-functional",name:"System Durability & Recalibration",t:BOTH_T,f:BOTH_F,src:"M1, RB1, P2, P3",
+ def:"Survives the ~30-year operational life, with a means of compensating for ageing drift. Where the component is inaccessible, durability must be shown for the whole life of the application."},
+{id:"N5",cat:"Non-functional",name:"End-to-End Data Quality Assurance",t:BOTH_T,f:BOTH_F,add:true,src:"M1, P3, RI1",
+ def:"Quality of the data is verifiable across the whole chain from transducer to decision, not only at the point of measurement."},
+{id:"N6",cat:"Non-functional",name:"Uncertainty Quantification & Management",t:BOTH_T,f:BOTH_F,add:true,src:"P3",
+ def:"Sources of uncertainty are identified, quantified, propagated through the analysis and actively managed, rather than left implicit."},
+
+/* ---------------- Physical ---------------- */
+{id:"P1r",cat:"Physical",name:"Weight Penalty Elimination",t:BOTH_T,f:BOTH_F,src:"M1, P2, O3, A1",
+ def:"Added mass of sensors, processors, wiring or matrix does not create a fuel burn penalty exceeding the operational saving."},
+{id:"P2r",cat:"Physical",name:"Preservation of Primary Structural Integrity",t:BOTH_T,f:BOTH_F,ko:true,src:"P2, P3, RI1",
+ def:"Does not alter the expected mechanical or elastic properties of the airframe and does not become a hotspot for damage initiation. Must respect the 10⁻⁹ failure probability applicable to primary structure."},
+{id:"P3r",cat:"Physical",name:"Thermal Stability & Environmental Decoupling",t:BOTH_T,f:BOTH_F,src:"M1, P2, RB1",
+ def:"Operates consistently across the aerospace envelope while distinguishing genuine damage from thermal and load-induced fluctuation."},
+{id:"P4r",cat:"Physical",name:"Moisture Ingress Resistance",t:BOTH_T,f:BOTH_F,src:"M1, O1",
+ def:"Resists moisture ingress and condensation inside the structure, including freeze–thaw cycling at altitude."},
+{id:"P5r",cat:"Physical",name:"Fire Safety & EMI Resistance",t:BOTH_T,f:BOTH_F,ko:true,src:"M1, P1, P2, P4",
+ def:"Meets fire, smoke and toxicity standards and neither emits nor is disrupted by electromagnetic interference, including lightning strike."},
+{id:"P6r",cat:"Physical",name:"Aircraft Assembly & Joint Compatibility",t:BOTH_T,f:BOTH_F,src:"M1",
+ def:"Bridges structural joints and integrates into the existing assembly sequence, whether the airframe is riveted, bonded or welded."},
+{id:"P7r",cat:"Physical",name:"Pressurised Zone Routing",t:BOTH_T,f:["communication"],src:"M1",
+ def:"Wiring or wireless nodes cross pressure bulkheads without compromising the pressure vessel or flame barriers."},
+{id:"P8r",cat:"Physical",name:"Energy Harvesting Bounds & Power Monitoring",t:BOTH_T,f:BOTH_F,src:"A1, M1",
+ def:"Defines operational limits and warning thresholds for periods when the aircraft is idle and generates no harvestable energy, so that an unpowered sensor never delays a departure."},
+{id:"P9r",cat:"Physical",name:"Wireless Spectrum & Frequency Compliance",t:BOTH_T,f:["communication"],add:true,src:"M1",
+ def:"Operates within the frequency bands permitted on board, which materially constrains wireless architectures."},
+{id:"P10r",cat:"Physical",name:"Residual Strength After Damage",t:BOTH_T,f:BOTH_F,add:true,src:"P4",
+ def:"Retains defined stiffness and strength after damage or fire exposure, and its failure does not propagate into the host structure."},
+
+/* ---------------- Bio-specific ---------------- */
+{id:"B1",cat:"Bio-specific",name:"Nutrient Vasculature",t:["bio-based"],f:BOTH_F,src:"P4, O1",
+ def:"Where living components are used, the matrix provides micro-fluidic channels supplying the nutrients needed to sustain biological function."},
+{id:"B2",cat:"Bio-specific",name:"Load Redistribution During Healing",t:["bio-based"],f:BOTH_F,src:"P4",
+ def:"Materials intended to self-repair can hold or redistribute load while the biological matrix heals — repair requires temporary relief from stress."},
+{id:"B3",cat:"Bio-specific",name:"Biological Sustainment Mechanisms",t:["bio-based"],f:BOTH_F,src:"O1, P4",
+ def:"Guarantees survival of living components in the internal airframe environment without active upkeep, or defines a dormant state activated only on damage."},
+{id:"B4",cat:"Bio-specific",name:"Biological Containment & Growth Control",t:["bio-based"],f:BOTH_F,add:true,src:"P4, RB1, O1",
+ def:"Living material stays where it was placed and cannot modify the structural geometry through unpredicted growth, nor contaminate fuel compartments."},
+{id:"B5",cat:"Bio-specific",name:"Material Variability & Reproducibility",t:["bio-based"],f:BOTH_F,add:true,src:"RB1, P4",
+ def:"Batch-to-batch variability of grown or biogenic material is bounded tightly enough to support a qualification argument."},
+
+/* ---------------- Technical ---------------- */
+{id:"T1",cat:"Technical",name:"Edge-Computing Hardware Optimisation",t:BOTH_T,f:["communication"],src:"P2, O1, RI1, P3",
+ def:"Local processing is achieved without adding weight, wiring or volume that offsets the structural benefit."},
+{id:"T2",cat:"Technical",name:"Secure Ground-Server Data Architecture",t:BOTH_T,f:["communication"],src:"O1, P3",
+ def:"Ground infrastructure ingests, stores and processes fleet-wide data volumes securely and integrates with existing airline IT."},
+{id:"T3",cat:"Technical",name:"Performance on Complex Geometries",t:BOTH_T,f:["sensing"],src:"M1, P3",
+ def:"Maintains detection reliability around stringers, rivets, bond lines and cutouts, not only on bare skin."},
+{id:"T4",cat:"Technical",name:"Repairability & Patch Recalibration",t:BOTH_T,f:BOTH_F,src:"M1, P2",
+ def:"Survives a structural repair — including a cutout — and can recalibrate to monitor the repaired baseline."},
+{id:"T5",cat:"Technical",name:"Built-in PHM Architecture",t:BOTH_T,f:["communication"],src:"RI1",
+ def:"Prognostics run on the component itself and emit only a diagnostic flag, so the manufacturer's data and IP never leave the unit."},
+{id:"T6",cat:"Technical",name:"Patch-Scale Integration",t:BOTH_T,f:BOTH_F,src:"P4, M1",
+ def:"Deploys as centimetre-scale patches or localised layers rather than unmaintainable whole-structure nanoscale integration."},
+{id:"T7",cat:"Technical",name:"Analytical-First Algorithm Maturity",t:BOTH_T,f:["communication"],add:true,src:"RI1",
+ def:"Functions analytically from entry into service, when no fleet data exists, and is refined by in-service data thereafter."},
+{id:"T8",cat:"Technical",name:"Retrofit vs Production-Line Integration",t:BOTH_T,f:BOTH_F,add:true,src:"M1, O2, O3",
+ def:"States which integration route it supports. Retrofit into an equipped aircraft imposes a different and stricter set of constraints, and upgradeability should be designed in."},
+{id:"T9",cat:"Technical",name:"Fleet-Level Learning & Traceability",t:BOTH_T,f:["communication"],add:true,src:"RI1, O1",
+ def:"Records aggregate across the fleet to enable fleet-level intervention, and component history follows the component when it moves between airframes."},
+{id:"T10",cat:"Technical",name:"Sensor Placement Optimisation",t:BOTH_T,f:["sensing"],add:true,src:"P1",
+ def:"Placement can be derived from numerical simulation of both damage propagation and the sensing technique, rather than requiring blanket coverage."},
+
+/* ---------------- Operational ---------------- */
+{id:"O1r",cat:"Operational",name:"Service-on-Demand Alternatives",t:BOTH_T,f:["sensing"],src:"RI1, P1, O3",
+ def:"Where permanent installation is disproportionate, the framework accommodates non-embedded collection such as inspection robots or drones."},
+{id:"O2r",cat:"Operational",name:"HMI & Human Error Minimisation",t:BOTH_T,f:BOTH_F,src:"M1, O2, O3",
+ def:"Diagnostic outputs and interfaces are unambiguous, and the system can detect maintenance error rather than introduce new opportunities for it."},
+{id:"O3r",cat:"Operational",name:"OEM Openness of Design",t:BOTH_T,f:BOTH_F,src:"O2, O3, A1, P3, RB1",
+ def:"Interfaces with OEM structural limits on a need-to-know basis, so an operator can tell whether a detected anomaly is within flyable tolerance."},
+{id:"O4r",cat:"Operational",name:"Component-Level IP Protection",t:BOTH_T,f:["communication"],src:"RI1, M1",
+ def:"Reports safety status without exposing proprietary structural limit calculations."},
+{id:"O5r",cat:"Operational",name:"Diagnostic Credibility to the Operator",t:BOTH_T,f:BOTH_F,add:true,src:"RI1, O3",
+ def:"The maintenance flag is transparent enough that the operator believes it. A flag the customer suspects is commercially motivated will not be acted on, however reliable it is."},
+{id:"O6r",cat:"Operational",name:"Spare Parts & Ground Equipment Availability",t:BOTH_T,f:BOTH_F,add:true,src:"P3, M1, O1",
+ def:"Any off-board equipment and spares are available at every station the fleet operates to, as required by the instructions for continued airworthiness."},
+{id:"O7r",cat:"Operational",name:"Personnel Training & Certification Burden",t:BOTH_T,f:BOTH_F,add:true,src:"M1, O1",
+ def:"Training and any competence certification required of maintenance staff is proportionate and deliverable across the operator's network."},
+
+/* ---------------- Business ---------------- */
+{id:"Bu1",cat:"Business",name:"Cost Reduction",t:BOTH_T,f:BOTH_F,src:"P1, O1, O3, RI1",
+ def:"Whole-life cost of purchase, installation and upkeep is below the labour and downtime cost of the scheduled maintenance it replaces."},
+{id:"Bu2",cat:"Business",name:"Availability & AOG Time Reduction",t:BOTH_T,f:BOTH_F,src:"A1, P3, O2, O3",
+ def:"Increases aircraft availability and removes labour-intensive troubleshooting after unscheduled events — an eight-hour visual lightning-strike inspection replaced by a digital read-out."},
+{id:"Bu3",cat:"Business",name:"No Added Operator Burden",t:BOTH_T,f:BOTH_F,src:"O1, O2, RI1",
+ def:"Creates no new recurring maintenance task. A monitoring system that itself needs servicing adds the work it was meant to remove."},
+{id:"Bu4",cat:"Business",name:"Scalability & Quality Control",t:BOTH_T,f:BOTH_F,src:"O1, M1",
+ def:"Mass-manufacturable to consistent aerospace supply chain quality, and extendable to the in-service fleet rather than only the next aircraft generation."},
+{id:"Bu5",cat:"Business",name:"OEM Qualification Readiness",t:BOTH_T,f:BOTH_F,src:"M1, RB1, O1",
+ def:"At minimum TRL 3 for OEM qualification engagement. Operators and regulators indicated substantially higher thresholds for in-service adoption."},
+
+/* ---------------- Regulatory ---------------- */
+{id:"R1",cat:"Regulatory",name:"SHM-Specific Standardisation (ARP-6461 / ARP-6821)",t:BOTH_T,f:BOTH_F,src:"O1, P3, RB1",
+ def:"Aligns with dedicated SHM standards rather than being forced into manual NDT frameworks, and can support the 29/29 qualification approach."},
+{id:"R2",cat:"Regulatory",name:"AI Assurance (EASA AI guidance)",t:BOTH_T,f:["communication"],src:"RB1, M1, P3",
+ def:"Trained on representative, unbiased, complete data with demonstrable explainability, training assurance and configuration control."},
+{id:"R3r",cat:"Regulatory",name:"Alignment with MSG-3 / MSG-4 and MRB (incl. ALI and CMR)",t:BOTH_T,f:BOTH_F,src:"O1, O2, RB1, RI1",
+ def:"Integrates with the maintenance programme logic — including the aircraft health monitoring and condition-based provisions already present in MSG-3 (2022) — and addresses airworthiness limitation items and certification maintenance requirements."},
+{id:"R4r",cat:"Regulatory",name:"Holistic Certification",t:BOTH_T,f:BOTH_F,src:"P4, O1",
+ def:"Certifiable against minimum functional performance for a use case, rather than material-specific rules that lock the industry into whichever material was certified first."},
+
+/* ---------------- Environmental ---------------- */
+{id:"E1",cat:"Environmental",name:"Renewable Feedstocks",t:BOTH_T,f:BOTH_F,src:"P3, RB1",
+ def:"Materials support the 2050 net-zero commitment through sustainable or organic sourcing."},
+{id:"E2",cat:"Environmental",name:"Toxicity & Solvent Elimination",t:BOTH_T,f:BOTH_F,src:"P2, RB1",
+ def:"Manufacturing and processing avoid toxic chemicals and hazardous solvents, protecting production and maintenance staff."},
+{id:"E3",cat:"Environmental",name:"DO-160 Hazard Resistance",t:BOTH_T,f:BOTH_F,src:"M1, O1",
+ def:"Survives exposure to hydraulic fluid, jet fuel, Skydrol, humidity and saline environments per DO-160."},
+{id:"E4",cat:"Environmental",name:"Recyclability & End-of-Life Separability",t:BOTH_T,f:BOTH_F,add:true,src:"M1, RB1",
+ def:"Can be separated at end of life. Deeper integration and greater material mixing make airframe recycling progressively harder."}
+];
+
+/* ------------------------------------------------------------------ */
+const VALUES = [["H","High"],["M","Med"],["L","Low"],["U","?"]];
+const state = {type:null, fns:[], scores:{}, excluded:new Set()};
+
+const $ = s => document.querySelector(s);
+const el = (t,c,x) => {const n=document.createElement(t); if(c)n.className=c; if(x!=null)n.textContent=x; return n;};
+
+function visible(){
+  if(!state.type || !state.fns.length) return [];
+  return REQS.filter(r =>
+    !(r.add && state.excluded.has(r.id)) &&
+    r.t.includes(state.type) &&
+    r.f.some(f => state.fns.includes(f))
+  );
+}
+
+/* ---------- config strip ---------- */
+document.querySelectorAll("[data-type]").forEach(b => b.addEventListener("click", () => {
+  state.type = (state.type === b.dataset.type) ? null : b.dataset.type;
+  document.querySelectorAll("[data-type]").forEach(x =>
+    x.setAttribute("aria-pressed", String(x.dataset.type === state.type)));
+  render();
+}));
+
+document.querySelectorAll("[data-fn]").forEach(b => b.addEventListener("click", () => {
+  const f = b.dataset.fn, i = state.fns.indexOf(f);
+  if(i > -1) state.fns.splice(i,1); else state.fns.push(f);
+  document.querySelectorAll("[data-fn]").forEach(x =>
+    x.setAttribute("aria-pressed", String(state.fns.includes(x.dataset.fn))));
+  render();
+}));
+
+/* ---------- additions panel ---------- */
+const addl = $("#addl");
+$("#addl-toggle").addEventListener("click", () => {
+  const open = addl.dataset.open === "true";
+  addl.dataset.open = String(!open);
+  $("#addl-toggle").setAttribute("aria-expanded", String(!open));
+});
+function buildAddl(){
+  const grid = $("#addl-grid"); grid.innerHTML = "";
+  REQS.filter(r => r.add).forEach(r => {
+    const lab = el("label","chk");
+    const cb = el("input"); cb.type = "checkbox"; cb.checked = !state.excluded.has(r.id);
+    cb.addEventListener("change", () => {
+      if(cb.checked) state.excluded.delete(r.id); else state.excluded.add(r.id);
+      render();
+    });
+    const txt = el("span");
+    txt.appendChild(el("span",null,r.name));
+    txt.appendChild(el("span","c-src", r.cat.toUpperCase() + " · " + r.src));
+    lab.append(cb, txt); grid.appendChild(lab);
+  });
+}
+$("#addl-all").addEventListener("click", () => {state.excluded.clear(); buildAddl(); render();});
+$("#addl-none").addEventListener("click", () => {
+  REQS.filter(r => r.add).forEach(r => state.excluded.add(r.id)); buildAddl(); render();
+});
+
+/* ---------- scoring control ---------- */
+function scoreControl(r){
+  const box = el("div","score");
+  box.setAttribute("role","group");
+  box.setAttribute("aria-label","Score for " + r.name);
+  VALUES.forEach(([v,lbl]) => {
+    const b = el("button",null,lbl);
+    b.type = "button"; b.dataset.v = v;
+    b.setAttribute("aria-pressed", String(state.scores[r.id] === v));
+    b.title = v === "U" ? "Unknown — insufficient evidence" : lbl;
+    b.addEventListener("click", () => {
+      state.scores[r.id] = (state.scores[r.id] === v) ? undefined : v;
+      if(!state.scores[r.id]) delete state.scores[r.id];
+      render();
+    });
+    box.appendChild(b);
+  });
+  return box;
+}
+
+const TINT = {H:"var(--high)",M:"var(--med)",L:"var(--low)",U:"var(--unk)"};
+
+function reqRow(r){
+  const row = el("div","req");
+  const v = state.scores[r.id];
+  if(v){ row.dataset.scored = "true"; row.style.setProperty("--tint", TINT[v]); }
+  const main = el("div","req-main");
+  const title = el("div","req-title");
+  title.appendChild(el("h3",null,r.name));
+  if(r.ko) title.appendChild(el("span","tag ko","Gating"));
+  if(r.add) title.appendChild(el("span","tag new","Proposed"));
+  main.appendChild(title);
+  main.appendChild(el("p","req-def",r.def));
+  main.appendChild(el("div","req-src","Source: " + r.src));
+  row.append(main, scoreControl(r));
+  return row;
+}
+
+/* ---------- render ---------- */
+const openCats = new Set(CATS);
+
+function render(){
+  const vis = visible();
+  renderGate(vis);
+  renderCats(vis);
+  renderPanel(vis);
+  $("#addl-count").textContent =
+    (REQS.filter(r => r.add).length - state.excluded.size) + " of 19 included";
+}
+
+function renderGate(vis){
+  const gate = $("#gate"), body = $("#gate-body"), msg = $("#gate-msg");
+  const kos = vis.filter(r => r.ko);
+  body.innerHTML = "";
+  if(!kos.length){
+    gate.dataset.state = "pending";
+    $("#gate-verdict").textContent = "Not started";
+    body.appendChild(Object.assign(el("div","gate-cell"),{innerHTML:
+      '<p style="margin:0;font-size:13.5px;color:var(--ink-2)">Select a technology type and at least one function above.</p>'}));
+    msg.hidden = true; return;
+  }
+  kos.forEach(r => {
+    const c = el("div","gate-cell");
+    c.appendChild(el("h3",null,r.name));
+    c.appendChild(el("div","src","Source: " + r.src));
+    c.appendChild(scoreControl(r));
+    body.appendChild(c);
+  });
+  const vals = kos.map(r => state.scores[r.id]);
+  const failed = kos.filter(r => state.scores[r.id] === "L");
+  if(failed.length){
+    gate.dataset.state = "fail";
+    $("#gate-verdict").textContent = "Disqualified";
+    msg.hidden = false;
+    msg.textContent = "Not viable for primary structure: " +
+      failed.map(r => r.name).join("; ") +
+      ". A gating failure cannot be offset by strong scores in other categories.";
+  } else if(vals.every(v => v === "H" || v === "M")){
+    gate.dataset.state = "pass";
+    $("#gate-verdict").textContent = "Cleared — continue";
+    msg.hidden = true;
+  } else {
+    gate.dataset.state = "pending";
+    $("#gate-verdict").textContent = vals.some(Boolean) ? "In progress" : "Not started";
+    msg.hidden = true;
+  }
+}
+
+function renderCats(vis){
+  const host = $("#cats"); host.innerHTML = "";
+  if(!vis.length){
+    host.appendChild(Object.assign(el("div","empty"),{innerHTML:
+      "<strong>No requirements shown yet.</strong><br>Choose <em>Bio-based</em> or <em>Bio-inspired</em>, then at least one function."}));
+    return;
+  }
+  CATS.forEach((cat,i) => {
+    const rows = vis.filter(r => r.cat === cat);
+    if(!rows.length) return;
+    const sec = el("section","cat");
+    sec.dataset.open = String(openCats.has(cat));
+    const head = el("button","cat-head"); head.type = "button";
+    head.setAttribute("aria-expanded", String(openCats.has(cat)));
+    head.appendChild(el("span","chev"));
+    head.appendChild(el("span","cat-num", String(i+1).padStart(2,"0")));
+    head.appendChild(el("h2",null,cat));
+    const done = rows.filter(r => state.scores[r.id]).length;
+    head.appendChild(el("span","cat-count", done + " / " + rows.length + " scored"));
+    head.addEventListener("click", () => {
+      if(openCats.has(cat)) openCats.delete(cat); else openCats.add(cat);
+      render();
+    });
+    const body = el("div","cat-body");
+    rows.forEach(r => body.appendChild(reqRow(r)));
+    sec.append(head, body); host.appendChild(sec);
+  });
+}
+
+function renderPanel(vis){
+  const total = vis.length;
+  const c = {H:0,M:0,L:0,U:0};
+  vis.forEach(r => {const v = state.scores[r.id]; if(v) c[v]++;});
+  const done = c.H + c.M + c.L + c.U;
+
+  $("#s-total").textContent = total || "—";
+  $("#s-done").textContent = total ? done + " / " + total : "—";
+  const pc = n => total ? (n / total * 100) + "%" : "0%";
+  $("#m-h").style.width = pc(c.H); $("#m-m").style.width = pc(c.M);
+  $("#m-l").style.width = pc(c.L); $("#m-u").style.width = pc(c.U);
+  $("#m-b").style.width = pc(total - done);
+
+  if(!total){
+    $("#k-pct").textContent = "—";
+    $("#k-note").innerHTML = "Share of applicable requirements answered <em>Unknown</em>. A high figure is a research agenda, not a poor technology.";
+  } else {
+    $("#k-pct").textContent = Math.round(c.U / total * 100) + "%";
+    $("#k-note").innerHTML = c.U + " of " + total + " applicable requirements answered <em>Unknown</em>" +
+      (done < total ? " — " + (total - done) + " still unscored." : ".") +
+      " A high figure marks where research is needed, not a weak technology.";
+  }
+
+  const host = $("#profiles"); host.innerHTML = "";
+  if(!total){
+    host.appendChild(el("p",null,"Select a type and function to begin."));
+    host.firstChild.style.cssText = "margin:0;font-size:13px;color:var(--ink-2)";
+    return;
+  }
+  CATS.forEach(cat => {
+    const rows = vis.filter(r => r.cat === cat);
+    if(!rows.length) return;
+    const k = {H:0,M:0,L:0,U:0};
+    rows.forEach(r => {const v = state.scores[r.id]; if(v) k[v]++;});
+    const d = k.H + k.M + k.L + k.U;
+    const wrap = el("div","profile");
+    const lab = el("div","profile-label");
+    lab.appendChild(el("span",null,cat));
+    lab.appendChild(el("span",null,d + "/" + rows.length));
+    const bar = el("div","meter");
+    [["h",k.H],["m",k.M],["l",k.L],["u",k.U],["b",rows.length-d]].forEach(([cl,n]) => {
+      const s = el("i",cl); s.style.width = (n / rows.length * 100) + "%"; bar.appendChild(s);
+    });
+    wrap.append(lab,bar); host.appendChild(wrap);
+  });
+}
+
+/* ---------- export / import ---------- */
+function payload(){
+  const vis = visible();
+  return {
+    format:"shm-assessment-matrix/1",
+    exported:new Date().toISOString(),
+    technology:$("#techname").value.trim() || null,
+    type:state.type, functions:state.fns.slice(),
+    excludedProposals:[...state.excluded],
+    results: vis.map(r => ({
+      id:r.id, category:r.cat, requirement:r.name,
+      gating:!!r.ko, proposed:!!r.add, sources:r.src,
+      score: state.scores[r.id] || "unscored"
+    })),
+    notApplicable: REQS
+      .filter(r => !vis.includes(r) && !(r.add && state.excluded.has(r.id)))
+      .map(r => r.id)
+  };
+}
+function download(name, text, mime){
+  const b = new Blob([text],{type:mime});
+  const a = el("a"); a.href = URL.createObjectURL(b); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function slug(){
+  return ($("#techname").value.trim() || "assessment")
+    .toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50);
+}
+$("#ex-json").addEventListener("click", () =>
+  download(slug()+".json", JSON.stringify(payload(),null,2), "application/json"));
+
+$("#ex-csv").addEventListener("click", () => {
+  const p = payload();
+  const q = s => '"' + String(s).replace(/"/g,'""') + '"';
+  const lines = [["Technology","Type","Functions","Category","Requirement","Gating","Proposed","Sources","Score"].join(",")];
+  p.results.forEach(r => lines.push([
+    p.technology||"", p.type||"", p.functions.join(" + "),
+    r.category, r.requirement, r.gating?"yes":"", r.proposed?"yes":"", r.sources, r.score
+  ].map(q).join(",")));
+  download(slug()+".csv", lines.join("\n"), "text/csv");
+});
+
+$("#im-json").addEventListener("click", () => $("#file").click());
+$("#file").addEventListener("change", e => {
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try{
+      const d = JSON.parse(rd.result);
+      state.type = d.type || null;
+      state.fns = Array.isArray(d.functions) ? d.functions : [];
+      state.excluded = new Set(d.excludedProposals || []);
+      state.scores = {};
+      (d.results||[]).forEach(r => {
+        if(["H","M","L","U"].includes(r.score)) state.scores[r.id] = r.score;
+      });
+      $("#techname").value = d.technology || "";
+      document.querySelectorAll("[data-type]").forEach(x =>
+        x.setAttribute("aria-pressed", String(x.dataset.type === state.type)));
+      document.querySelectorAll("[data-fn]").forEach(x =>
+        x.setAttribute("aria-pressed", String(state.fns.includes(x.dataset.fn))));
+      buildAddl(); render();
+    }catch(err){
+      alert("That file could not be read as an assessment. Expected JSON exported from this page.");
+    }
+  };
+  rd.readAsText(f); e.target.value = "";
+});
+
+$("#pr").addEventListener("click", () => window.print());
+$("#rs").addEventListener("click", () => {
+  if(!Object.keys(state.scores).length) return;
+  if(confirm("Clear all scores? The type, function and included requirements are kept.")){
+    state.scores = {}; render();
+  }
+});
+
+buildAddl();
+render();
+</script>
+</body>
+</html>
