@@ -232,8 +232,9 @@ h1{
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* ---------- printable report ---------- */
-#report{display:none}
-.rep{font-family:var(--f-body);color:var(--ink);max-width:190mm;margin:0 auto}
+
+body.rep-page{background:#fff;margin:0;padding:0}
+.rep{font-family:var(--f-body);color:var(--ink);max-width:190mm;margin:0 auto;padding:4mm 0}
 .rep-head{border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:18px}
 .rep-kicker{font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;
   text-transform:uppercase;color:var(--ink-2);margin-bottom:8px}
@@ -286,13 +287,9 @@ table.rep-tbl tr{break-inside:avoid}
   @page{size:A4;margin:14mm 12mm}
   body{background:#fff!important}
   *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-  body.report-mode .wrap{display:none!important}
-  body.report-mode #report{display:block!important}
-  body:not(.report-mode) .config,
-  body:not(.report-mode) .panel,
-  body:not(.report-mode) .btn{display:none!important}
-  body:not(.report-mode) .cat[data-open="false"] .cat-body{display:block}
-  body:not(.report-mode) .cols{grid-template-columns:1fr}
+  .config,.panel,.btn{display:none!important}
+  .cat[data-open="false"] .cat-body{display:block}
+  .cols{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -392,8 +389,6 @@ table.rep-tbl tr{break-inside:avoid}
     </div>
   </aside>
 </div>
-
-<div id="report" aria-hidden="true"></div>
 
 <p class="foot">
   No single aggregate score is produced. Safety-critical requirements are gating rather than weighted, so a technology cannot offset a failure on structural integrity against a strong environmental profile. Scores are held in the page only — use <code>Download assessment</code> to keep a record, and <code>Load a saved assessment</code> to resume.
@@ -911,7 +906,7 @@ function buildReport(){
 
   const kmPct = all.total ? Math.round(all.U / all.total * 100) : 0;
 
-  $("#report").innerHTML = `
+  return `
   <div class="rep">
     <div class="rep-head">
       <div class="rep-kicker">Assessment Matrix &middot; Bio-inspired and bio-based sensing and communication systems</div>
@@ -972,12 +967,58 @@ $("#rep").addEventListener("click", () => {
     alert("Select a technology type and at least one function before generating a report.");
     return;
   }
-  buildReport();
-  document.body.classList.add("report-mode");
-  const done = () => document.body.classList.remove("report-mode");
-  window.addEventListener("afterprint", done, {once:true});
-  setTimeout(() => window.print(), 60);
-  setTimeout(done, 4000);
+
+  let markup;
+  try{
+    markup = buildReport();
+  }catch(err){
+    console.error(err);
+    alert("The report could not be generated: " + err.message);
+    return;
+  }
+
+  // Print from a detached iframe so nothing on this page has to be hidden.
+  const css  = [...document.querySelectorAll("style")].map(t => t.textContent).join("\n");
+  const fonts = [...document.querySelectorAll('link[rel="stylesheet"]')]
+                  .map(l => `<link rel="stylesheet" href="${l.href}">`).join("");
+  const title = (($("#techname").value.trim() || "assessment") + " — assessment report");
+
+  const old = document.getElementById("print-frame");
+  if(old) old.remove();
+
+  const f = document.createElement("iframe");
+  f.id = "print-frame";
+  f.setAttribute("aria-hidden","true");
+  f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+  document.body.appendChild(f);
+
+  const doc = f.contentDocument || f.contentWindow.document;
+  doc.open();
+  doc.write(
+    '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' +
+    title.replace(/[<>&]/g, "") + '</title>' + fonts +
+    '<style>' + css + '\n' +
+    '@page{size:A4;margin:14mm 12mm}\n' +
+    'html,body{background:#fff;margin:0;padding:0}\n' +
+    '*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}\n' +
+    '</style></head><body class="rep-page">' + markup + '</body></html>');
+  doc.close();
+
+  const go = () => {
+    try{
+      f.contentWindow.focus();
+      f.contentWindow.print();
+    }catch(err){
+      console.error(err);
+      alert("The browser blocked printing. Please use the browser menu: File, then Print.");
+    }
+    // leave the frame in place until the dialog closes, then tidy up
+    setTimeout(() => { const el = document.getElementById("print-frame"); if(el) el.remove(); }, 60000);
+  };
+
+  // wait for the frame document and its fonts before printing
+  if(f.contentWindow.document.readyState === "complete") setTimeout(go, 250);
+  else f.addEventListener("load", () => setTimeout(go, 250), {once:true});
 });
 
 $("#pr").addEventListener("click", () => window.print());
@@ -993,4 +1034,4 @@ render();
 </body>
 </html>
 
-Removed proposed-requirements panel and edited pdf
+Remove proposed-requirements, added PDF and fixed bugs
