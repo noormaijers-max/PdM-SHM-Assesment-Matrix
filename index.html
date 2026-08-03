@@ -231,11 +231,68 @@ h1{
   .gate-cell{border-right:0;border-bottom:1px solid var(--rule)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---------- printable report ---------- */
+#report{display:none}
+.rep{font-family:var(--f-body);color:var(--ink);max-width:190mm;margin:0 auto}
+.rep-head{border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:18px}
+.rep-kicker{font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-2);margin-bottom:8px}
+.rep-title{font-family:var(--f-disp);font-size:26px;font-weight:700;line-height:1.15;margin:0 0 6px}
+.rep-sub{font-size:13px;color:var(--ink-2)}
+.rep-sub b{color:var(--ink)}
+.rep-verdict{border:2px solid var(--rule-strong);padding:10px 14px;margin:0 0 18px;
+  display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.rep-verdict .v{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.rep-verdict p{margin:0;font-size:12.5px;color:var(--ink-2);flex:1;min-width:220px}
+.rep-verdict[data-v="pass"]{border-color:var(--high)} .rep-verdict[data-v="pass"] .v{color:var(--high)}
+.rep-verdict[data-v="fail"]{border-color:var(--low);background:var(--low-bg)} .rep-verdict[data-v="fail"] .v{color:var(--low)}
+.rep-verdict[data-v="pending"] .v{color:var(--ink-2)}
+.rep-figs{display:flex;gap:0;border:1px solid var(--rule);margin-bottom:20px}
+.rep-fig{flex:1;padding:12px 14px;border-right:1px solid var(--rule)}
+.rep-fig:last-child{border-right:0}
+.rep-fig b{display:block;font-family:var(--f-mono);font-size:22px;font-weight:600;line-height:1.1}
+.rep-fig span{font-size:11px;color:var(--ink-2)}
+.rep-sec{margin-bottom:20px;break-inside:avoid}
+.rep-sec h2{font-family:var(--f-disp);font-size:15px;font-weight:700;margin:0 0 10px;
+  padding-bottom:5px;border-bottom:1px solid var(--rule)}
+.rep-row{display:grid;grid-template-columns:120px 1fr 74px;gap:10px;align-items:center;
+  margin-bottom:6px;break-inside:avoid}
+.rep-row .lbl{font-size:11.5px}
+.rep-row .cnt{font-family:var(--f-mono);font-size:10.5px;color:var(--ink-2);text-align:right}
+.bar{display:flex;height:15px;border:1px solid var(--rule);background:var(--surface-2)}
+.bar i{display:block;height:100%}
+.bar i.h{background:var(--high)} .bar i.m{background:var(--med)}
+.bar i.l{background:var(--low)} .bar i.u{background:var(--unk)}
+.bar i.b{background:repeating-linear-gradient(45deg,#dbe3e9 0 3px,#eef2f5 3px 6px)}
+.rep-legend{display:flex;gap:16px;font-size:11px;color:var(--ink-2);margin-top:10px}
+.rep-legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+table.rep-tbl{width:100%;border-collapse:collapse;font-size:11px}
+table.rep-tbl th{text-align:left;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-2);border-bottom:1px solid var(--rule-strong);padding:5px 6px;font-weight:600}
+table.rep-tbl td{border-bottom:1px solid var(--rule);padding:5px 6px;vertical-align:top}
+table.rep-tbl tr{break-inside:avoid}
+.chip{display:inline-block;min-width:58px;text-align:center;padding:2px 6px;border-radius:2px;
+  font-family:var(--f-mono);font-size:9.5px;font-weight:600;color:#fff;letter-spacing:.04em}
+.chip.H{background:var(--high)} .chip.M{background:var(--med)}
+.chip.L{background:var(--low)} .chip.U{background:var(--unk)}
+.chip.N{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--rule)}
+.rep-gate td:first-child{font-weight:600}
+.rep-src{font-family:var(--f-mono);font-size:9.5px;color:var(--ink-3)}
+.rep-foot{margin-top:22px;padding-top:10px;border-top:1px solid var(--rule);
+  font-size:10.5px;color:var(--ink-2);line-height:1.5}
+.rep-na{font-size:11px;color:var(--ink-2);line-height:1.6}
+
 @media print{
-  .config,.panel,.btn{display:none!important}
-  body{background:#fff}
-  .cat[data-open="false"] .cat-body{display:block}
-  .cols{grid-template-columns:1fr}
+  @page{size:A4;margin:14mm 12mm}
+  body{background:#fff!important}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body.report-mode .wrap{display:none!important}
+  body.report-mode #report{display:block!important}
+  body:not(.report-mode) .config,
+  body:not(.report-mode) .panel,
+  body:not(.report-mode) .btn{display:none!important}
+  body:not(.report-mode) .cat[data-open="false"] .cat-body{display:block}
+  body:not(.report-mode) .cols{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -324,16 +381,19 @@ h1{
     <div class="card">
       <div class="card-head">Record</div>
       <div class="card-body">
-        <button class="btn dark" type="button" id="ex-json">Download assessment (JSON)</button>
+        <button class="btn" type="button" id="ex-json">Download assessment (JSON)</button>
         <button class="btn" type="button" id="ex-csv">Download assessment (CSV)</button>
         <button class="btn" type="button" id="im-json">Load a saved assessment</button>
-        <button class="btn" type="button" id="pr">Print / save as PDF</button>
+        <button class="btn dark" type="button" id="rep">Download report (PDF)</button>
+        <button class="btn" type="button" id="pr">Print this page</button>
         <button class="btn" type="button" id="rs">Clear all scores</button>
         <input type="file" id="file" accept=".json" class="sr">
       </div>
     </div>
   </aside>
 </div>
+
+<div id="report" aria-hidden="true"></div>
 
 <p class="foot">
   No single aggregate score is produced. Safety-critical requirements are gating rather than weighted, so a technology cannot offset a failure on structural integrity against a strong environmental profile. Scores are held in the page only — use <code>Download assessment</code> to keep a record, and <code>Load a saved assessment</code> to resume.
@@ -345,7 +405,7 @@ h1{
 /* ------------------------------------------------------------------
    Requirement set.
    t: applicable technology types   f: applicable functions
-   ko: gating requirement           add: proposed addition (toggleable)
+   ko: gating requirement
    src: interview codes traced to the transcripts
 ------------------------------------------------------------------- */
 const BOTH_T = ["bio-based","bio-inspired"];
@@ -702,7 +762,7 @@ function payload(){
     type:state.type, functions:state.fns.slice(),
     results: vis.map(r => ({
       id:r.id, category:r.cat, requirement:r.name,
-      gating:!!r.ko, proposed:!!r.add, sources:r.src,
+      gating:!!r.ko, sources:r.src,
       score: state.scores[r.id] || "unscored"
     })),
     notApplicable: REQS.filter(r => !vis.includes(r)).map(r => r.id)
@@ -724,10 +784,10 @@ $("#ex-json").addEventListener("click", () =>
 $("#ex-csv").addEventListener("click", () => {
   const p = payload();
   const q = s => '"' + String(s).replace(/"/g,'""') + '"';
-  const lines = [["Technology","Type","Functions","Category","Requirement","Gating","Proposed","Sources","Score"].join(",")];
+  const lines = [["Technology","Type","Functions","Category","Requirement","Gating","Sources","Score"].join(",")];
   p.results.forEach(r => lines.push([
     p.technology||"", p.type||"", p.functions.join(" + "),
-    r.category, r.requirement, r.gating?"yes":"", r.proposed?"yes":"", r.sources, r.score
+    r.category, r.requirement, r.gating?"yes":"", r.sources, r.score
   ].map(q).join(",")));
   download(slug()+".csv", lines.join("\n"), "text/csv");
 });
@@ -758,6 +818,168 @@ $("#file").addEventListener("change", e => {
   rd.readAsText(f); e.target.value = "";
 });
 
+/* ---------- printable report ---------- */
+const SCORE_NAME = {H:"High", M:"Medium", L:"Low", U:"Unknown"};
+
+function buildReport(){
+  const vis = visible();
+  const tech = $("#techname").value.trim() || "Unnamed technology";
+  const typeLbl = state.type === "bio-based" ? "Bio-based"
+                : state.type === "bio-inspired" ? "Bio-inspired" : "\u2014";
+  const fnLbl = state.fns.length
+    ? state.fns.map(f => f === "sensing" ? "Sensing" : "Communication & processing").join(" + ")
+    : "\u2014";
+  const dateLbl = new Date().toLocaleDateString(undefined,
+    {year:"numeric", month:"long", day:"numeric"});
+
+  const tally = rows => {
+    const k = {H:0,M:0,L:0,U:0};
+    rows.forEach(r => {const v = state.scores[r.id]; if(v) k[v]++;});
+    k.done = k.H+k.M+k.L+k.U; k.total = rows.length;
+    return k;
+  };
+  const all = tally(vis);
+
+  /* verdict */
+  const kos = vis.filter(r => r.ko);
+  const failed = kos.filter(r => state.scores[r.id] === "L");
+  const kv = kos.map(r => state.scores[r.id]);
+  let vState = "pending", vLabel = "Not started", vText =
+    "The gating requirements have not yet been fully scored, so the technology is neither cleared nor disqualified.";
+  if(failed.length){
+    vState = "fail"; vLabel = "Disqualified";
+    vText = "Not viable for primary structure: " + failed.map(r => r.name).join("; ") +
+      ". A gating failure cannot be offset by strong scores in other categories.";
+  } else if(kos.length && kv.every(v => v === "H" || v === "M")){
+    vState = "pass"; vLabel = "Gating cleared";
+    vText = "All gating requirements are met. The remaining categories describe fit rather than viability.";
+  } else if(kv.some(Boolean)){
+    vLabel = "In progress";
+  }
+
+  const pc = (n,d) => d ? (n/d*100) : 0;
+  const bar = k => {
+    const t = k.total || 1;
+    return '<div class="bar">' +
+      ['h','m','l','u'].map((cl,i) => {
+        const n = k[["H","M","L","U"][i]];
+        return n ? `<i class="${cl}" style="width:${pc(n,t)}%"></i>` : "";
+      }).join("") +
+      (k.total - k.done ? `<i class="b" style="width:${pc(k.total-k.done,t)}%"></i>` : "") +
+      '</div>';
+  };
+
+  /* category rows */
+  const catRows = CATS.map(cat => {
+    const rows = vis.filter(r => r.cat === cat);
+    if(!rows.length) return "";
+    const k = tally(rows);
+    return `<div class="rep-row"><div class="lbl">${cat}</div>${bar(k)}` +
+           `<div class="cnt">${k.done}/${k.total}</div></div>`;
+  }).join("");
+
+  /* gating table */
+  const gateRows = kos.map(r => {
+    const v = state.scores[r.id];
+    return `<tr><td>${r.name}</td><td style="width:90px">` +
+      (v ? `<span class="chip ${v}">${SCORE_NAME[v]}</span>`
+         : `<span class="chip N">Not scored</span>`) + `</td></tr>`;
+  }).join("");
+
+  /* detail per category */
+  const detail = CATS.map(cat => {
+    const rows = vis.filter(r => r.cat === cat);
+    if(!rows.length) return "";
+    const k = tally(rows);
+    const body = rows.map(r => {
+      const v = state.scores[r.id];
+      return `<tr><td>${r.name}${r.ko ? ' <span class="rep-src">(gating)</span>' : ''}` +
+             `<br><span class="rep-src">${r.src}</span></td>` +
+             `<td style="width:92px">` +
+             (v ? `<span class="chip ${v}">${SCORE_NAME[v]}</span>`
+                : `<span class="chip N">Not scored</span>`) + `</td></tr>`;
+    }).join("");
+    return `<div class="rep-sec"><h2>${cat} \u2014 ${k.done} of ${k.total} scored</h2>` +
+           `<table class="rep-tbl"><thead><tr><th>Requirement and source</th><th>Score</th></tr></thead>` +
+           `<tbody>${body}</tbody></table></div>`;
+  }).join("");
+
+  /* not applicable */
+  const naIds = new Set(REQS.filter(r => !vis.includes(r)).map(r => r.id));
+  const naList = REQS.filter(r => naIds.has(r.id))
+    .map(r => `${r.name} <span class="rep-src">(${r.cat})</span>`).join(" &middot; ");
+
+  const kmPct = all.total ? Math.round(all.U / all.total * 100) : 0;
+
+  $("#report").innerHTML = `
+  <div class="rep">
+    <div class="rep-head">
+      <div class="rep-kicker">Assessment Matrix &middot; Bio-inspired and bio-based sensing and communication systems</div>
+      <h1 class="rep-title">${tech}</h1>
+      <div class="rep-sub"><b>${typeLbl}</b> &middot; <b>${fnLbl}</b> &middot; assessed ${dateLbl}</div>
+    </div>
+
+    <div class="rep-verdict" data-v="${vState}">
+      <span class="v">${vLabel}</span><p>${vText}</p>
+    </div>
+
+    <div class="rep-figs">
+      <div class="rep-fig"><b>${all.total}</b><span>requirements applicable</span></div>
+      <div class="rep-fig"><b>${all.done}</b><span>scored</span></div>
+      <div class="rep-fig"><b>${all.H}&nbsp;/&nbsp;${all.M}&nbsp;/&nbsp;${all.L}</b><span>high / medium / low</span></div>
+      <div class="rep-fig"><b style="color:var(--unk)">${kmPct}%</b><span>answered unknown</span></div>
+    </div>
+
+    <div class="rep-sec">
+      <h2>Overall</h2>
+      <div class="rep-row"><div class="lbl">All applicable</div>${bar(all)}<div class="cnt">${all.done}/${all.total}</div></div>
+      <div class="rep-legend">
+        <span><i style="background:var(--high)"></i>High</span>
+        <span><i style="background:var(--med)"></i>Medium</span>
+        <span><i style="background:var(--low)"></i>Low</span>
+        <span><i style="background:var(--unk)"></i>Unknown</span>
+        <span><i style="background:#e3e9ee"></i>Not scored</span>
+      </div>
+    </div>
+
+    <div class="rep-sec">
+      <h2>Profile by category</h2>
+      ${catRows}
+      <div class="rep-legend"><span>Bar length is proportional to the number of applicable requirements in that category.</span></div>
+    </div>
+
+    ${kos.length ? `<div class="rep-sec"><h2>Gating requirements</h2>
+      <table class="rep-tbl rep-gate"><tbody>${gateRows}</tbody></table>
+      <div class="rep-legend"><span>A Low score against any gating requirement disqualifies the technology irrespective of its performance elsewhere.</span></div>
+    </div>` : ""}
+
+    ${detail}
+
+    ${naList ? `<div class="rep-sec"><h2>Not applicable to this technology</h2>
+      <p class="rep-na">${naList}</p>
+      <div class="rep-legend"><span>Excluded by the type and function selected. Not applicable is held separate from Unknown.</span></div></div>` : ""}
+
+    <div class="rep-foot">
+      No single aggregate score is produced. Safety-critical requirements are gating rather than weighted, so a technology
+      cannot offset a failure against one of them with a strong score elsewhere. Comparison between technologies is made
+      across category profiles and the proportion of requirements that could not be answered.
+    </div>
+  </div>`;
+}
+
+$("#rep").addEventListener("click", () => {
+  if(!visible().length){
+    alert("Select a technology type and at least one function before generating a report.");
+    return;
+  }
+  buildReport();
+  document.body.classList.add("report-mode");
+  const done = () => document.body.classList.remove("report-mode");
+  window.addEventListener("afterprint", done, {once:true});
+  setTimeout(() => window.print(), 60);
+  setTimeout(done, 4000);
+});
+
 $("#pr").addEventListener("click", () => window.print());
 $("#rs").addEventListener("click", () => {
   if(!Object.keys(state.scores).length) return;
@@ -771,4 +993,4 @@ render();
 </body>
 </html>
 
-Remove proposed-requirements panel
+Removed proposed-requirements panel and edited pdf
