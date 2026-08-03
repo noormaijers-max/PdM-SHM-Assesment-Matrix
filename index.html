@@ -163,7 +163,6 @@ h1{
   font-family:var(--f-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
   padding:2px 5px;border:1px solid var(--rule-strong);color:var(--ink-2);white-space:nowrap;
 }
-.tag.new{border-color:var(--unk);color:var(--unk);background:var(--unk-bg)}
 .tag.ko{border-color:var(--low);color:var(--low)}
 .req-def{font-size:13px;color:var(--ink-2);margin:0 0 5px;max-width:80ch}
 .req-src{font-family:var(--f-mono);font-size:10.5px;color:var(--ink-3);letter-spacing:.06em}
@@ -218,18 +217,6 @@ h1{
 .btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
 .btn.dark:hover{background:#1d3242}
 
-/* ---------- config additions panel ---------- */
-.addl{border:1px solid var(--rule);background:var(--surface);margin:0 0 18px}
-.addl-body{padding:14px 16px;border-top:1px solid var(--rule)}
-.addl[data-open="false"] .addl-body{display:none}
-.addl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px 20px}
-.chk{display:flex;gap:9px;align-items:flex-start;padding:6px 0;font-size:13px;cursor:pointer}
-.chk input{margin:3px 0 0;flex-shrink:0;accent-color:var(--unk)}
-.chk .c-src{font-family:var(--f-mono);font-size:10px;color:var(--ink-3);display:block;letter-spacing:.05em}
-.addl-actions{display:flex;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule)}
-.addl-actions button{padding:6px 12px;cursor:pointer;background:var(--surface-2);border:1px solid var(--rule-strong);border-radius:2px;font-size:13px}
-.addl-actions button:hover{background:#e6ecf0}
-
 .empty{padding:40px 20px;text-align:center;color:var(--ink-2);border:1px dashed var(--rule-strong);background:var(--surface)}
 
 .foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--ink-2);max-width:80ch}
@@ -245,7 +232,7 @@ h1{
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{
-  .config,.panel,.addl,.btn{display:none!important}
+  .config,.panel,.btn{display:none!important}
   body{background:#fff}
   .cat[data-open="false"] .cat-body{display:block}
   .cols{grid-template-columns:1fr}
@@ -298,23 +285,6 @@ h1{
   </div>
   <div class="gate-body" id="gate-body"></div>
   <div class="gate-msg" id="gate-msg" hidden></div>
-</section>
-
-<section class="addl" id="addl" data-open="false">
-  <button class="cat-head" type="button" id="addl-toggle" aria-expanded="false" aria-controls="addl-body">
-    <span class="chev" aria-hidden="true"></span>
-    <span class="cat-num">CONFIG</span>
-    <h2>Proposed additional requirements</h2>
-    <span class="cat-count" id="addl-count"></span>
-  </button>
-  <div class="addl-body" id="addl-body">
-    <p style="margin:0 0 12px;font-size:13px;color:var(--ink-2);max-width:80ch">Nineteen requirements raised in the interviews that were not in the original matrix. Each is traceable to the participants listed. Untick any you decide not to adopt — they will be removed from the assessment and from all exports.</p>
-    <div class="addl-grid" id="addl-grid"></div>
-    <div class="addl-actions">
-      <button type="button" id="addl-all">Include all</button>
-      <button type="button" id="addl-none">Exclude all</button>
-    </div>
-  </div>
 </section>
 
 <div class="cols">
@@ -532,7 +502,7 @@ const REQS = [
 
 /* ------------------------------------------------------------------ */
 const VALUES = [["H","High"],["M","Med"],["L","Low"],["U","?"]];
-const state = {type:null, fns:[], scores:{}, excluded:new Set()};
+const state = {type:null, fns:[], scores:{}};
 
 const $ = s => document.querySelector(s);
 const el = (t,c,x) => {const n=document.createElement(t); if(c)n.className=c; if(x!=null)n.textContent=x; return n;};
@@ -540,7 +510,6 @@ const el = (t,c,x) => {const n=document.createElement(t); if(c)n.className=c; if
 function visible(){
   if(!state.type || !state.fns.length) return [];
   return REQS.filter(r =>
-    !(r.add && state.excluded.has(r.id)) &&
     r.t.includes(state.type) &&
     r.f.some(f => state.fns.includes(f))
   );
@@ -561,33 +530,6 @@ document.querySelectorAll("[data-fn]").forEach(b => b.addEventListener("click", 
     x.setAttribute("aria-pressed", String(state.fns.includes(x.dataset.fn))));
   render();
 }));
-
-/* ---------- additions panel ---------- */
-const addl = $("#addl");
-$("#addl-toggle").addEventListener("click", () => {
-  const open = addl.dataset.open === "true";
-  addl.dataset.open = String(!open);
-  $("#addl-toggle").setAttribute("aria-expanded", String(!open));
-});
-function buildAddl(){
-  const grid = $("#addl-grid"); grid.innerHTML = "";
-  REQS.filter(r => r.add).forEach(r => {
-    const lab = el("label","chk");
-    const cb = el("input"); cb.type = "checkbox"; cb.checked = !state.excluded.has(r.id);
-    cb.addEventListener("change", () => {
-      if(cb.checked) state.excluded.delete(r.id); else state.excluded.add(r.id);
-      render();
-    });
-    const txt = el("span");
-    txt.appendChild(el("span",null,r.name));
-    txt.appendChild(el("span","c-src", r.cat.toUpperCase() + " · " + r.src));
-    lab.append(cb, txt); grid.appendChild(lab);
-  });
-}
-$("#addl-all").addEventListener("click", () => {state.excluded.clear(); buildAddl(); render();});
-$("#addl-none").addEventListener("click", () => {
-  REQS.filter(r => r.add).forEach(r => state.excluded.add(r.id)); buildAddl(); render();
-});
 
 /* ---------- scoring control ---------- */
 function scoreControl(r){
@@ -619,7 +561,6 @@ function reqRow(r){
   const title = el("div","req-title");
   title.appendChild(el("h3",null,r.name));
   if(r.ko) title.appendChild(el("span","tag ko","Gating"));
-  if(r.add) title.appendChild(el("span","tag new","Proposed"));
   main.appendChild(title);
   main.appendChild(el("p","req-def",r.def));
   main.appendChild(el("div","req-src","Source: " + r.src));
@@ -635,8 +576,6 @@ function render(){
   renderGate(vis);
   renderCats(vis);
   renderPanel(vis);
-  $("#addl-count").textContent =
-    (REQS.filter(r => r.add).length - state.excluded.size) + " of 19 included";
 }
 
 function renderGate(vis){
@@ -761,15 +700,12 @@ function payload(){
     exported:new Date().toISOString(),
     technology:$("#techname").value.trim() || null,
     type:state.type, functions:state.fns.slice(),
-    excludedProposals:[...state.excluded],
     results: vis.map(r => ({
       id:r.id, category:r.cat, requirement:r.name,
       gating:!!r.ko, proposed:!!r.add, sources:r.src,
       score: state.scores[r.id] || "unscored"
     })),
-    notApplicable: REQS
-      .filter(r => !vis.includes(r) && !(r.add && state.excluded.has(r.id)))
-      .map(r => r.id)
+    notApplicable: REQS.filter(r => !vis.includes(r)).map(r => r.id)
   };
 }
 function download(name, text, mime){
@@ -805,7 +741,6 @@ $("#file").addEventListener("change", e => {
       const d = JSON.parse(rd.result);
       state.type = d.type || null;
       state.fns = Array.isArray(d.functions) ? d.functions : [];
-      state.excluded = new Set(d.excludedProposals || []);
       state.scores = {};
       (d.results||[]).forEach(r => {
         if(["H","M","L","U"].includes(r.score)) state.scores[r.id] = r.score;
@@ -815,7 +750,7 @@ $("#file").addEventListener("change", e => {
         x.setAttribute("aria-pressed", String(x.dataset.type === state.type)));
       document.querySelectorAll("[data-fn]").forEach(x =>
         x.setAttribute("aria-pressed", String(state.fns.includes(x.dataset.fn))));
-      buildAddl(); render();
+      render();
     }catch(err){
       alert("That file could not be read as an assessment. Expected JSON exported from this page.");
     }
@@ -831,8 +766,9 @@ $("#rs").addEventListener("click", () => {
   }
 });
 
-buildAddl();
 render();
 </script>
 </body>
 </html>
+
+Remove proposed-requirements panel
