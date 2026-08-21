@@ -319,7 +319,7 @@ table.rep-tbl tr{break-inside:avoid}
 .sc button.sc-PK{background:#A86E12;color:#fff}
 .sc button.sc-KU{background:#7A6BB5;color:#fff}
 .sc button.sc-UU{background:#5F51A0;color:#fff}
-.sc button.sc-NA{background:#8496A6;color:#fff}
+.sc button.sc-NA{background:#5D6E7B;color:#fff}
 
 /* stacked variant, used for gating requirements where the full wording matters */
 .sc.stack{flex-direction:column;width:100%;margin-top:10px}
@@ -506,7 +506,7 @@ table.rep-tbl tr{break-inside:avoid}
       <div class="card-body">
         <div class="stat"><span>Requirements shown</span><b id="s-total">—</b></div>
         <div class="stat"><span>Scored</span><b id="s-done">—</b></div>
-        <div class="meter" aria-hidden="true"><i id="m-a"></i><i id="m-b2"></i><i id="m-c"></i><i id="m-d"></i><i class="b" id="m-blank"></i></div>
+        <div class="meter" id="m-main" aria-hidden="true"></div>
         <div class="legend" id="legend"></div>
       </div>
     </div>
@@ -551,7 +551,7 @@ const SCALE=[
   ["PK","Partial","A86E12","Partly known","u","Some evidence exists but it is incomplete."],
   ["KU","Known unk.","7A6BB5","Known unknown","u","The requirement is understood but no evidence exists. This is a measurement target."],
   ["UU","Undefined","5F51A0","Unknown unknown","u","The requirement itself cannot yet be defined for this technology. This is a problem-definition target."],
-  ["NA","N/A","8496A6","Not applicable","x","The requirement does not apply to this technology in this application."]
+  ["NA","N/A","5D6E7B","Not applicable","x","The requirement does not apply to this technology in this application."]
 ];
 const BAND=Object.fromEntries(SCALE.map(x=>[x[0],x[4]]));
 const FULLNAME=Object.fromEntries(SCALE.map(x=>[x[0],x[3]]));
@@ -762,6 +762,18 @@ function renderCats(vis){
     sec.append(head,body); host.appendChild(sec);
   });
 }
+/* Segments are proportioned with flex-grow rather than percentage widths, so they
+   always sum to exactly the full track and leave no sliver at the end. */
+function fillBar(host,k){
+  if(!host) return;
+  host.innerHTML="";
+  if(!k.total) return;
+  SCALE.forEach(([key,,col])=>{
+    const n=k.buckets[key]||0; if(!n) return;
+    const i=el("i"); i.style.flex=n+" 0 0px"; i.style.background="#"+col; host.appendChild(i);});
+  const blank=k.total-k.done;
+  if(blank>0){const i=el("i","b"); i.style.flex=blank+" 0 0px"; host.appendChild(i);}
+}
 function tally(rows){
   const k={done:0,unans:0,na:0,total:rows.length,buckets:{}};
   rows.forEach(r=>{const v=val(r.id);
@@ -774,11 +786,7 @@ function renderPanel(vis){
   const k=tally(vis);
   $("#s-total").textContent=k.total||"—";
   $("#s-done").textContent=k.total?k.done+" / "+k.total:"—";
-  const ids=["#m-a","#m-b2","#m-c","#m-d"];
-  SCALE.slice(0,4).forEach(([key,,col],i)=>{
-    const n=k.buckets[key]||0; const e=$(ids[i]);
-    if(e){e.style.width=k.total?(n/k.total*100)+"%":"0%"; e.style.background="#"+col;}});
-  $("#m-blank").style.width=k.total?((k.total-k.done)/k.total*100)+"%":"0%";
+  fillBar($("#m-main"),k);
   const lg=$("#legend"); lg.innerHTML="";
   SCALE.forEach(([key,lbl,col])=>{
     const s=el("span"); s.innerHTML='<i style="background:#'+col+'"></i>'+lbl; lg.appendChild(s);});
@@ -896,13 +904,12 @@ function buildReport(){
   }
 
   const pc=(n,d)=>d?(n/d*100):0;
-  const bar=k=>{
-    const tt=k.total||1;
-    return '<div class="bar">'+
+  const bar=k=>
+    '<div class="bar">'+
       SCALE.map(([key,,col])=>{const n=k.buckets[key]||0;
-        return n?'<i style="width:'+pc(n,tt)+'%;background:#'+col+'"></i>':"";}).join("")+
-      (k.total-k.done?'<i class="b" style="width:'+pc(k.total-k.done,tt)+'%"></i>':"")+
-      '</div>';};
+        return n?'<i style="flex:'+n+' 0 0px;background:#'+col+'"></i>':"";}).join("")+
+      (k.total-k.done?'<i class="b" style="flex:'+(k.total-k.done)+' 0 0px"></i>':"")+
+    '</div>';
   const chip=v=>v
     ? '<span class="chip" style="background:#'+SCALE.find(x=>x[0]===v)[2]+'">'+FULLNAME[v]+'</span>'
     : '<span class="chip N">Not scored</span>';
@@ -1030,4 +1037,4 @@ render();
 </body>
 </html>
 
-Fix v2 PDF formatting
+Fixed v2 PDF formatting, category scoring and Not Applicable colour
