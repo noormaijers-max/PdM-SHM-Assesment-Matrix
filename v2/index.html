@@ -405,6 +405,13 @@ table.rep-tbl tr{break-inside:avoid}
   padding:2px 7px;border-radius:2px;flex-shrink:0;min-width:74px;text-align:center}
 .scalekey-row b{font-weight:600;flex-shrink:0}
 .scalekey-row span{color:var(--ink-2)}
+
+/* ---- report: six-point labels need more room than the old four ---- */
+.chip{min-width:96px!important;white-space:nowrap;padding:3px 8px!important;letter-spacing:.02em}
+.rep-legend{flex-wrap:wrap;gap:6px 14px;line-height:1.5}
+.rep-legend span.sw{white-space:nowrap}
+.rep-row{grid-template-columns:130px 1fr 62px}
+.rep-figs .rep-fig b{font-size:20px}
 .axis{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
 .axis-row{display:flex;gap:7px;align-items:center}
 .axis-lbl{font-family:var(--f-mono);font-size:9px;letter-spacing:.09em;text-transform:uppercase;
@@ -852,43 +859,156 @@ $("#file").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;
 $("#rs").addEventListener("click",()=>{if(!Object.keys(state.scores).length)return;
   if(confirm("Clear all scores?")){state.scores={};render();}});
 
-/* ---- PDF report via detached iframe ---- */
-$("#rep").addEventListener("click",()=>{
+/* ---- formatted PDF report ---- */
+function buildReport(){
   const vis=visible();
-  if(!vis.length){alert("Select a technology type and at least one function first.");return;}
-  const k=tally(vis), denom=k.total-k.na;
   const tech=$("#techname").value.trim()||"Unnamed technology";
-  const app=appName()||"application not selected";
-  const appc=appClass()?CLS_LABEL[appClass()]:"class not stated";
-  const rows=CATS.map(c=>{const rs=vis.filter(r=>r.cat===c); if(!rs.length)return"";
-    const body=rs.map(r=>{const v=val(r.id);
-      const disp=v.s?FULLNAME[v.s]:"not scored";
-      return '<tr><td>'+r.name+(r.ko?' <em>(gating)</em>':'')+'<br><small>'+r.src+'</small></td><td>'+disp+'</td></tr>';}).join("");
-    return '<h2>'+c+'</h2><table><thead><tr><th>Requirement</th><th>Score</th></tr></thead><tbody>'+body+'</tbody></table>';}).join("");
+  const typeLbl=state.type==="bio-based"?"Bio-based":state.type==="bio-inspired"?"Bio-inspired":"\u2014";
+  const fnLbl=state.fns.length
+    ? state.fns.map(f=>f==="sensing"?"Sensing":"Communication & processing").join(" + ")
+    : "\u2014";
+  const appLbl=appName()||"application not stated";
+  const appCls=appClass()?CLS_LABEL[appClass()]:"class not stated";
+  const dateLbl=new Date().toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
+
+  const t=rows=>{
+    const k={total:rows.length,done:0,unans:0,na:0,buckets:{}};
+    rows.forEach(r=>{const v=val(r.id);
+      if(v.s){k.done++;k.buckets[v.s]=(k.buckets[v.s]||0)+1;}
+      if(IS_UNANSWERED(v))k.unans++;
+      if(IS_NA(v))k.na++;});
+    return k;};
+  const all=t(vis);
+
+  const kos=vis.filter(r=>r.ko);
+  const failed=kos.filter(r=>GATE_FAIL(val(r.id)));
+  let vState="pending",vLabel="Not started",
+      vText="The gating requirements have not yet been fully scored, so the technology is neither cleared nor disqualified.";
+  if(failed.length){
+    vState="fail";vLabel="Disqualified";
+    vText="Not viable for this application: "+failed.map(r=>r.name).join("; ")+
+      ". A gating requirement shown by the evidence not to be met cannot be offset by strong scores in other categories.";
+  } else if(kos.length&&kos.every(r=>GATE_OK(val(r.id)))){
+    vState="pass";vLabel="Gating cleared";
+    vText="Every gating requirement is fully known and met. The remaining categories describe where evidence is present or absent, not whether the technology is recommended.";
+  } else if(kos.some(r=>val(r.id).s)){
+    vLabel="In progress";
+  }
+
+  const pc=(n,d)=>d?(n/d*100):0;
+  const bar=k=>{
+    const tt=k.total||1;
+    return '<div class="bar">'+
+      SCALE.map(([key,,col])=>{const n=k.buckets[key]||0;
+        return n?'<i style="width:'+pc(n,tt)+'%;background:#'+col+'"></i>':"";}).join("")+
+      (k.total-k.done?'<i class="b" style="width:'+pc(k.total-k.done,tt)+'%"></i>':"")+
+      '</div>';};
+  const chip=v=>v
+    ? '<span class="chip" style="background:#'+SCALE.find(x=>x[0]===v)[2]+'">'+FULLNAME[v]+'</span>'
+    : '<span class="chip N">Not scored</span>';
+
+  const catRows=CATS.map(cat=>{
+    const rows=vis.filter(r=>r.cat===cat); if(!rows.length)return"";
+    const k=t(rows);
+    return '<div class="rep-row"><div class="lbl">'+cat+'</div>'+bar(k)+
+           '<div class="cnt">'+k.done+'/'+k.total+'</div></div>';}).join("");
+
+  const gateRows=kos.map(r=>
+    '<tr><td>'+r.name+'</td><td style="width:118px">'+chip(val(r.id).s)+'</td></tr>').join("");
+
+  const detail=CATS.map(cat=>{
+    const rows=vis.filter(r=>r.cat===cat); if(!rows.length)return"";
+    const k=t(rows);
+    const body=rows.map(r=>
+      '<tr><td>'+r.name+(r.ko?' <span class="rep-src">(gating)</span>':'')+
+      '<br><span class="rep-src">'+r.src+'</span></td>'+
+      '<td style="width:120px">'+chip(val(r.id).s)+'</td></tr>').join("");
+    return '<div class="rep-sec"><h2>'+cat+' \u2014 '+k.done+' of '+k.total+' scored</h2>'+
+      '<table class="rep-tbl"><thead><tr><th>Requirement and source</th><th>Score</th></tr></thead>'+
+      '<tbody>'+body+'</tbody></table></div>';}).join("");
+
+  const naList=REQS.filter(r=>!vis.includes(r))
+    .map(r=>r.name+' <span class="rep-src">('+r.cat+')</span>').join(" &middot; ");
+
+  const denom=all.total-all.na;
+  const kmPct=denom?Math.round(all.unans/denom*100):0;
+  const ansCount=(all.buckets.FK||0)+(all.buckets.KNS||0);
+
+  const legend=SCALE.map(([k,,col,full])=>
+    '<span class="sw"><i style="background:#'+col+'"></i>'+full+'</span>').join("")+
+    '<span class="sw"><i style="background:#e3e9ee"></i>Not scored</span>';
+
+  return '<div class="rep">'+
+    '<div class="rep-head">'+
+      '<div class="rep-kicker">Assessment Matrix &middot; second iteration &middot; bio-inspired and bio-based sensing and communication systems</div>'+
+      '<h1 class="rep-title">'+tech+'</h1>'+
+      '<div class="rep-sub"><b>'+typeLbl+'</b> &middot; <b>'+fnLbl+'</b> &middot; application: <b>'+appLbl+
+        '</b> ('+appCls+') &middot; assessed '+dateLbl+'</div>'+
+    '</div>'+
+    '<div class="rep-verdict" data-v="'+vState+'"><span class="v">'+vLabel+'</span><p>'+vText+'</p></div>'+
+    '<div class="rep-figs">'+
+      '<div class="rep-fig"><b>'+all.total+'</b><span>requirements applicable</span></div>'+
+      '<div class="rep-fig"><b>'+all.done+'</b><span>scored</span></div>'+
+      '<div class="rep-fig"><b>'+ansCount+'&nbsp;/&nbsp;'+all.unans+'</b><span>answered / not answered</span></div>'+
+      '<div class="rep-fig"><b style="color:var(--unk)">'+kmPct+'%</b><span>not fully answered</span></div>'+
+    '</div>'+
+    '<div class="rep-sec"><h2>Overall</h2>'+
+      '<div class="rep-row"><div class="lbl">All applicable</div>'+bar(all)+
+      '<div class="cnt">'+all.done+'/'+all.total+'</div></div>'+
+      '<div class="rep-legend">'+legend+'</div></div>'+
+    '<div class="rep-sec"><h2>Profile by category</h2>'+catRows+
+      '<div class="rep-legend"><span>Bar length is proportional to the number of applicable requirements in that category.</span></div></div>'+
+    (kos.length?'<div class="rep-sec"><h2>Gating requirements</h2>'+
+      '<table class="rep-tbl rep-gate"><tbody>'+gateRows+'</tbody></table>'+
+      '<div class="rep-legend"><span>A gating requirement scored Known, not solved disqualifies the technology irrespective of its performance elsewhere. Absence of evidence never disqualifies.</span></div></div>':"")+
+    detail+
+    (naList?'<div class="rep-sec"><h2>Not applicable to this technology</h2>'+
+      '<p class="rep-na">'+naList+'</p>'+
+      '<div class="rep-legend"><span>Excluded by the type and function selected, and held separate from requirements scored Not applicable during the assessment.</span></div></div>':"")+
+    '<div class="rep-foot">'+
+      'No single aggregate score is produced. This report identifies where further research or development is required for this technology in the stated application; it is not a recommendation for or against it. '+
+      'Safety-critical requirements are gating rather than weighted, so a technology cannot offset a failure against one of them with a strong score elsewhere. '+
+      'The figure for requirements not fully answered counts those scored Partly known, Known unknown or Unknown unknown, as a share of applicable requirements excluding those scored Not applicable.'+
+    '</div></div>';
+}
+
+$("#rep").addEventListener("click",()=>{
+  if(!visible().length){
+    alert("Select a technology type and at least one function before generating a report.");return;}
+  let markup;
+  try{markup=buildReport();}
+  catch(err){console.error(err);alert("The report could not be generated: "+err.message);return;}
+
   const css=[...document.querySelectorAll("style")].map(t=>t.textContent).join("\n");
-  const old=document.getElementById("pf"); if(old)old.remove();
-  const f=document.createElement("iframe"); f.id="pf";
+  const fonts=[...document.querySelectorAll('link[rel="stylesheet"]')]
+    .map(l=>'<link rel="stylesheet" href="'+l.href+'">').join("");
+  const title=(($("#techname").value.trim()||"assessment")+" \u2014 assessment report");
+
+  const old=document.getElementById("print-frame"); if(old) old.remove();
+  const f=document.createElement("iframe");
+  f.id="print-frame"; f.setAttribute("aria-hidden","true");
   f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
   document.body.appendChild(f);
-  const doc=f.contentDocument;
+
+  const doc=f.contentDocument||f.contentWindow.document;
   doc.open();
-  doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+tech+'</title><style>'+css+
-   '@page{size:A4;margin:14mm 12mm} body{background:#fff;font-family:"IBM Plex Sans",Arial,sans-serif;padding:0}'+
-   'h1{font-size:24px;margin:0 0 4px} .sub{color:#54677A;font-size:13px;margin-bottom:14px}'+
-   'h2{font-size:14px;margin:16px 0 6px;border-bottom:1px solid #C6D1DA;padding-bottom:4px}'+
-   'table{width:100%;border-collapse:collapse;font-size:11px} td,th{border-bottom:1px solid #e3e9ee;padding:4px 6px;text-align:left;vertical-align:top}'+
-   'small{color:#8496A6;font-family:monospace;font-size:9px} .fig{border:1px solid #C6D1DA;padding:10px;margin-bottom:14px;font-size:12px}'+
-   '*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}</style></head><body>'+
-   '<h1>'+tech+'</h1><div class="sub"><b>'+(state.type||"—")+'</b> · '+
-   state.fns.join(" + ")+' · application: <b>'+app+'</b> ('+appc+') · scale: six-point knowledge scale</div>'+
-   '<div class="fig">'+k.total+' requirements applicable · '+k.done+' scored · '+
-   (denom?Math.round(k.unans/denom*100):0)+'% not fully answered<br>'+
-   '<em>This report identifies where further research or development is required. It is not a recommendation for or against the technology.</em></div>'+
-   rows+'</body></html>');
+  doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+
+    title.replace(/[<>&]/g,"")+'</title>'+fonts+
+    '<style>'+css+'\n@page{size:A4;margin:14mm 12mm}\n'+
+    'html,body{background:#fff;margin:0;padding:0}\n'+
+    '*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}\n'+
+    '</style></head><body class="rep-page">'+markup+'</body></html>');
   doc.close();
-  setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print();}catch(e){alert("Printing was blocked; use File then Print.");}
-    setTimeout(()=>{const x=document.getElementById("pf");if(x)x.remove();},60000);},300);
+
+  const go=()=>{
+    try{f.contentWindow.focus();f.contentWindow.print();}
+    catch(err){console.error(err);
+      alert("The browser blocked printing. Please use the browser menu: File, then Print.");}
+    setTimeout(()=>{const e=document.getElementById("print-frame");if(e)e.remove();},60000);};
+  if(f.contentWindow.document.readyState==="complete") setTimeout(go,250);
+  else f.addEventListener("load",()=>setTimeout(go,250),{once:true});
 });
+
 
 function renderScaleKey(){
   const host=$("#scalekey-body"); host.innerHTML="";
@@ -909,3 +1029,5 @@ render();
 </script>
 </body>
 </html>
+
+Fix v2 PDF formatting
